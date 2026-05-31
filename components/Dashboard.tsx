@@ -29,8 +29,9 @@ export interface Room {
   number: string;
   type: string;
   price: number;
-  status: 'Terisi' | 'Kosong' | 'Perbaikan';
+  status: 'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan';
   tenant?: string;
+  facilities?: string[];
 }
 
 export interface Tenant {
@@ -42,6 +43,8 @@ export interface Tenant {
   status: 'Belum Bayar' | 'Akan Jatuh Tempo' | 'Terlambat' | 'Lunas' | 'Jatuh Tempo Hari Ini';
   monthlyRent: number;
 }
+
+import { RegistrationSubmission } from './CalonPenghuni';
 
 export interface Payment {
   id: string;
@@ -61,6 +64,9 @@ interface DashboardProps {
   setPayments: React.Dispatch<React.SetStateAction<Payment[]>>;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  submissions?: RegistrationSubmission[];
+  setSubmissions?: React.Dispatch<React.SetStateAction<RegistrationSubmission[]>>;
+  onOpenPublicForm?: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -71,7 +77,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
   payments,
   setPayments,
   activeTab,
-  setActiveTab
+  setActiveTab,
+  submissions = [],
+  setSubmissions = () => {},
+  onOpenPublicForm = () => {}
 }) => {
   // Modal states
   const [showAddRoomModal, setShowAddRoomModal] = useState(false);
@@ -84,9 +93,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // Form states
   const [newRoomNumber, setNewRoomNumber] = useState('');
-  const [newRoomType, setNewRoomType] = useState('Standar');
+  const [newRoomType, setNewRoomType] = useState('AC + Kamar Mandi Dalam');
   const [newRoomPrice, setNewRoomPrice] = useState('750000');
-  const [newRoomStatus, setNewRoomStatus] = useState<'Terisi' | 'Kosong' | 'Perbaikan'>('Kosong');
+  const [newRoomStatus, setNewRoomStatus] = useState<'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan'>('Tersedia');
+  const [selectedFacilities, setSelectedFacilities] = useState<string[]>(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
+
+  const facilityOptions = [
+    'AC',
+    'Kamar mandi dalam',
+    'Kasur',
+    'Lemari',
+    'Meja belajar',
+    'WiFi',
+    'Listrik termasuk'
+  ];
+
+  const handleFacilityToggle = (facility: string) => {
+    setSelectedFacilities(prev => 
+      prev.includes(facility) 
+        ? prev.filter(f => f !== facility) 
+        : [...prev, facility]
+    );
+  };
 
   const [newTenantName, setNewTenantName] = useState('');
   const [newTenantRoom, setNewTenantRoom] = useState('');
@@ -109,7 +137,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // 1. Add Room handler
   const handleAddRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newRoomNumber.trim()) return;
+    if (!newRoomNumber.trim()) {
+      triggerAlert('Nomor kamar tidak boleh kosong!', 'error');
+      return;
+    }
+    if (!newRoomPrice.trim() || isNaN(Number(newRoomPrice))) {
+      triggerAlert('Tarif bulanan harus berupa angka!', 'error');
+      return;
+    }
+    if (!newRoomType) {
+      triggerAlert('Tipe kamar harus dipilih!', 'error');
+      return;
+    }
+    if (!newRoomStatus) {
+      triggerAlert('Status kamar harus dipilih!', 'error');
+      return;
+    }
+    if (selectedFacilities.length === 0) {
+      triggerAlert('Pilih minimal satu fasilitas kamar!', 'error');
+      return;
+    }
 
     if (rooms.some(r => r.number.toLowerCase() === newRoomNumber.trim().toLowerCase())) {
       triggerAlert('Kamar dengan nomor tersebut sudah terdaftar!', 'error');
@@ -121,12 +168,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
       number: newRoomNumber.trim().toUpperCase(),
       type: newRoomType,
       price: priceNum,
-      status: newRoomStatus
+      status: newRoomStatus,
+      facilities: selectedFacilities
     };
 
     setRooms(prev => [...prev, newRoom]);
     setShowAddRoomModal(false);
     setNewRoomNumber('');
+    setSelectedFacilities(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
     triggerAlert(`Kamar ${newRoom.number} berhasil ditambahkan!`);
   };
 
@@ -335,8 +384,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // Summarize counts dynamically
   const totalRoomsCount = rooms.length;
   const occupiedRoomsCount = rooms.filter(r => r.status === 'Terisi').length;
-  const emptyRoomsCount = rooms.filter(r => r.status === 'Kosong').length;
-  const repairRoomsCount = rooms.filter(r => r.status === 'Perbaikan').length;
+  const emptyRoomsCount = rooms.filter(r => r.status === 'Tersedia').length;
+  const repairRoomsCount = rooms.filter(r => r.status === 'Dalam Perbaikan').length;
+
+  // Let's count pending calon penghuni reviews
+  const pendingSubmissionsCount = submissions.filter(s => s.status === 'Menunggu Konfirmasi').length;
 
   // Let's count Belum Lunas tenants
   const unpaidTenantsCount = tenants.filter(t => t.status !== 'Lunas').length;
@@ -357,6 +409,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
   ];
 
   const maxVal = Math.max(...sixMonthIncome.map(d => d.value));
+
+  // Link copy simulation function
+  const handleCopyLink = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.origin + '/?mode=register');
+      triggerAlert('Link pendaftaran mandiri berhasil disalin ke clipboard!', 'success');
+    } else {
+      triggerAlert('Link: ' + window.location.origin + '/?mode=register', 'success');
+    }
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300" id="dashboard-tab-content">
@@ -380,13 +442,55 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-6 rounded-2xl border border-emerald-500/10">
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            Selamat Datang di KosManage! 
+            Selamat Datang di Dashboard KosManage! 
           </h2>
-          <p className="text-sm text-slate-500 mt-1">KosManage membantu pemilik kost mencatat kamar, penghuni, tagihan, jatuh tempo, dan laporan pendapatan tanpa catatan manual.</p>
+          <p className="text-sm text-slate-500 mt-1">KosManage membantu pemilik kost mengelola tagihan, otomatisasi QRIS, pendaftaran mandiri calon penghuni, dan memantau pendapatan dalam satu dashboard terintegrasi.</p>
         </div>
         <div className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-3.5 py-2 inline-flex items-center gap-1.5 self-start md:self-auto">
           <Calendar className="w-4 h-4 text-emerald-600" />
           Hari ini: 24 Mei 2026
+        </div>
+      </div>
+
+      {/* Dynamic Workflow explanatory card on the dashboard */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center" id="workflow-explanatory-dashboard-card">
+        <div className="lg:col-span-2 space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-full text-[10px] font-black uppercase tracking-wider">
+            ⚙ ALUR PENDAFTARAN SEMI-OTOMATIS (SaaS MVP)
+          </div>
+          <h3 className="text-lg font-black text-slate-800 tracking-tight">Kini Calon Penghuni Bisa Mengisi Formulir Sendiri!</h3>
+          <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
+            Bagikan link pendaftaran kepada calon penyewa agar mereka dapat mengisi data diri, memilih kamar yang tersedia, serta mengunggah bukti bayar uang muka secara mandiri. Kamu hanya perlu meninjau dan mengonfirmasi data pendaftaran mereka untuk mengaktifkannya secara otomatis.
+          </p>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500 pt-2 font-mono">
+            <span className="flex items-center gap-1"><span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-[10px]">1</span> Kirim Link</span>
+            <span className="text-slate-350">➔</span>
+            <span className="flex items-center gap-1"><span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-[10px]">2</span> Penyewa Isi Form</span>
+            <span className="text-slate-350">➔</span>
+            <span className="flex items-center gap-1"><span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-[10px]">3</span> Konfirmasi Pemilik</span>
+          </div>
+        </div>
+        <div className="bg-slate-50 border border-slate-200 p-4.5 rounded-xl flex flex-col gap-3.5">
+          <div>
+            <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider font-mono">LINK PENDAFTARAN MANDIRI</label>
+            <div className="mt-1 flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-250 select-all font-mono text-[11px] text-slate-600 truncate overflow-hidden">
+              <span>{typeof window !== 'undefined' ? window.location.origin : 'https://kosmanage.id'}/?mode=register</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button 
+              onClick={handleCopyLink}
+              className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] rounded-lg text-center transition-colors flex items-center justify-center gap-1"
+            >
+              Copy Link
+            </button>
+            <button 
+              onClick={onOpenPublicForm}
+              className="flex-1 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-[11px] rounded-lg text-center transition-colors flex items-center justify-center gap-1"
+            >
+              Uji Coba Form
+            </button>
+          </div>
         </div>
       </div>
 
@@ -425,7 +529,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-3xl font-black text-slate-900 tracking-tight">24</h3>
+            <h3 className="text-3xl font-black text-slate-900 tracking-tight">{totalRoomsCount}</h3>
             <p className="text-[10px] text-slate-400 mt-1">Total Unit Kamar</p>
           </div>
         </div>
@@ -439,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-3xl font-black text-emerald-600 tracking-tight">18</h3>
+            <h3 className="text-3xl font-black text-emerald-600 tracking-tight">{occupiedRoomsCount}</h3>
             <p className="text-[10px] text-emerald-500 font-bold mt-1">
               Kamar Terisi
             </p>
@@ -456,26 +560,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="mt-4">
             <div className="flex items-baseline gap-2">
-              <h3 className="text-3xl font-black text-slate-900 tracking-tight">5</h3>
+              <h3 className="text-3xl font-black text-slate-900 tracking-tight">{emptyRoomsCount}</h3>
               <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded leading-none">
-                1 Perbaikan
+                {repairRoomsCount} Perbaikan
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">Kamar Kosong</p>
+            <p className="text-[10px] text-slate-400 mt-1">Status Tersedia</p>
           </div>
         </div>
 
-        {/* Card 4: Menunggu Pembayaran */}
+        {/* Card 4: Menunggu Pembayaran & Konfirmasi */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between hover:shadow-md transition-all group" id="card-belum-lunas">
           <div className="flex justify-between items-start">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Menunggu Pembayaran</span>
+            <span className="text-[10px] font-black uppercase text-amber-800 tracking-tight leading-none">Menunggu Pembayaran</span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center group-hover:bg-amber-650 group-hover:text-white transition-all">
               <Clock className="w-4.5 h-4.5" />
             </div>
           </div>
           <div className="mt-4">
-            <h3 className="text-3xl font-black text-amber-600 tracking-tight">6</h3>
-            <p className="text-[10px] text-amber-500 font-bold mt-1">Belum Lunas</p>
+            <h3 className="text-3xl font-black text-amber-600 tracking-tight">{unpaidTenantsCount}</h3>
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="text-[9px] font-bold text-slate-500 bg-slate-100 border border-slate-150 px-1.5 py-0.5 rounded-md leading-none">
+                {pendingSubmissionsCount} Pendaftar Baru
+              </span>
+            </div>
           </div>
         </div>
 
@@ -489,7 +597,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="mt-4">
             <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">{formatCurrency(totalMonthlyIncome)}</h3>
-            <p className="text-[10px] text-emerald-100 mt-1">Bulan Berjalan</p>
+            <p className="text-[10px] text-emerald-100 mt-1 font-semibold leading-none">Bulan Berjalan</p>
           </div>
         </div>
 
@@ -497,7 +605,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* 4. Quick Action Buttons Container */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs" id="quick-actions-section">
-        <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-4">Aksi Cepat</h4>
+        <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-4">Aksi Cepat Pemilik</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           
           <button 
@@ -673,23 +781,31 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   id={`room-status-box-${room.number}`}
                   className="p-4 rounded-xl border border-slate-150 bg-slate-50 hover:shadow-xs transition-shadow flex flex-col justify-between"
                 >
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start mb-3">
                     <div>
-                      <span className="text-[11px] font-medium text-slate-400">Nomor Kamar</span>
+                      <span className="text-[10px] font-bold text-slate-400">Nomor Kamar</span>
                       <h4 className="font-extrabold text-slate-950 text-sm mt-0.5">Kamar {room.number}</h4>
                     </div>
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
-                      room.status === 'Terisi' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                      room.status === 'Kosong' ? 'bg-slate-200 text-slate-700' :
-                      'bg-amber-100 text-amber-800 border border-amber-200'
+                    <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase ${
+                      room.status === 'Terisi' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                      room.status === 'Tersedia' ? 'bg-emerald-50 text-emerald-700 border border-emerald-250' :
+                      room.status === 'Menunggu Konfirmasi' ? 'bg-amber-50 text-amber-700 border border-amber-250' :
+                      'bg-red-50 text-red-700 border border-red-250'
                     }`}>
                       {room.status}
                     </span>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center text-xs">
-                    <span className="text-slate-500">Harga Sewa</span>
-                    <span className="font-black text-slate-800">{formatCurrency(room.price)}</span>
+                  {/* Facilities list on cards */}
+                  {room.facilities && room.facilities.length > 0 && (
+                    <div className="mb-3 text-[10px] font-semibold text-slate-550 bg-slate-100/50 px-2.5 py-1.5 rounded-xl border border-slate-150">
+                      {room.facilities.join(' • ')}
+                    </div>
+                  )}
+
+                  <div className="mt-2 pt-3 border-t border-slate-200 flex justify-between items-center text-xs">
+                    <span className="text-slate-500 font-bold">Harga Sewa</span>
+                    <span className="font-extrabold text-slate-950">{formatCurrency(room.price)}</span>
                   </div>
 
                   {room.tenant && (
@@ -887,9 +1003,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* ================================= ADD ROOM MODAL ================================= */}
       {showAddRoomModal && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-150">
-            <h3 className="text-lg font-black text-slate-900 mb-2">Form Tambah Kamar Baru</h3>
-            <p className="text-xs text-slate-500 mb-4">Gunakan form ini untuk mendaftarkan ruang sewa baru ke dalam database KosManage.</p>
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-150 flex flex-col">
+            <h3 className="text-lg font-black text-slate-900 mb-2 font-sans">Tambah Kamar Baru</h3>
+            <p className="text-xs text-slate-500 mb-4 font-sans font-medium">Tambahkan data kamar agar dapat dipilih oleh calon penyewa melalui formulir pendaftaran.</p>
             
             <form onSubmit={handleAddRoom} className="space-y-4">
               <div>
@@ -905,7 +1021,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Fasilitas Kamar</label>
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Kamar</label>
                 <select 
                   value={newRoomType}
                   onChange={(e) => setNewRoomType(e.target.value)}
@@ -913,13 +1029,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 >
                   <option value="AC + Kamar Mandi Dalam">AC + Kamar Mandi Dalam</option>
                   <option value="Ekonomi Kipas">Ekonomi Kipas</option>
-                  <option value="Standar AC">Standar AC</option>
+                  <option value="Standard AC">Standard AC</option>
                   <option value="Suite Premium">Suite Premium</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Caj Sewa Bulanan (Rp)</label>
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tarif Bulanan (Rp)</label>
                 <input 
                   type="number" 
                   required
@@ -931,18 +1047,36 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kondisi Awal</label>
-                <div className="flex gap-4">
-                  {(['Kosong', 'Perbaikan'] as const).map((st) => (
-                    <label key={st} className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
+                <div className="grid grid-cols-2 gap-2 mt-1">
+                  {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
+                    <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
                       <input 
                         type="radio" 
                         name="init-status" 
                         checked={newRoomStatus === st}
                         onChange={() => setNewRoomStatus(st)}
-                        className="text-emerald-600 focus:ring-emerald-500"
+                        className="text-emerald-650 focus:ring-emerald-500"
                       />
-                      {st === 'Kosong' ? 'Siap Huni' : 'Sedang Perbaikan'}
+                      {st}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Fasilitas Kamar checkboxes */}
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1 font-sans">Fasilitas Kamar (Pilih Minimal Satu) *</label>
+                <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
+                  {facilityOptions.map((fac) => (
+                    <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700 font-sans">
+                      <input 
+                        type="checkbox"
+                        checked={selectedFacilities.includes(fac)}
+                        onChange={() => handleFacilityToggle(fac)}
+                        className="rounded text-emerald-600 focus:ring-emerald-500"
+                      />
+                      {fac}
                     </label>
                   ))}
                 </div>
@@ -1004,7 +1138,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-bold"
                   >
                     <option value="">Pilih Kamar--</option>
-                    {rooms.filter(room => room.status === 'Kosong').map((room) => (
+                    {rooms.filter(room => room.status === 'Tersedia').map((room) => (
                       <option key={room.number} value={room.number}>
                         Kamar {room.number} ({formatCurrency(room.price)})
                       </option>

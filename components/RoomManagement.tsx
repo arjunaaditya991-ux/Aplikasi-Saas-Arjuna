@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Room } from './Dashboard';
 import { formatCurrency } from '../lib/utils';
-import { DoorClosed, DoorOpen, Plus, Search, Hammer, Eye, Wrench, RefreshCw, Trash2 } from 'lucide-react';
+import { DoorClosed, DoorOpen, Plus, Search, Hammer, Eye, Wrench, RefreshCw, Trash2, Clock } from 'lucide-react';
 
 interface RoomManagementProps {
   rooms: Room[];
@@ -14,7 +14,7 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
   setRooms,
   triggerAlert
 }) => {
-  const [filter, setFilter] = useState<'Semua' | 'Terisi' | 'Kosong' | 'Perbaikan'>('Semua');
+  const [filter, setFilter] = useState<'Semua' | 'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan'>('Semua');
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   
@@ -22,14 +22,52 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
   const [number, setNumber] = useState('');
   const [type, setType] = useState('AC + Kamar Mandi Dalam');
   const [price, setPrice] = useState('750000');
-  const [status, setStatus] = useState<'Terisi' | 'Kosong' | 'Perbaikan'>('Kosong');
+  const [status, setStatus] = useState<'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan'>('Tersedia');
+  const [selectedFacilities, setSelectedFacilities] = useState<string[]>(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
+
+  const facilityOptions = [
+    'AC',
+    'Kamar mandi dalam',
+    'Kasur',
+    'Lemari',
+    'Meja belajar',
+    'WiFi',
+    'Listrik termasuk'
+  ];
+
+  const handleFacilityToggle = (facility: string) => {
+    setSelectedFacilities(prev => 
+      prev.includes(facility) 
+        ? prev.filter(f => f !== facility) 
+        : [...prev, facility]
+    );
+  };
 
   const handleCreateRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!number.trim()) return;
+    if (!number.trim()) {
+      triggerAlert('Nomor kamar tidak boleh kosong!', 'error');
+      return;
+    }
+    if (!price.trim() || isNaN(Number(price))) {
+      triggerAlert('Tarif bulanan harus berupa angka!', 'error');
+      return;
+    }
+    if (!type) {
+      triggerAlert('Tipe kamar harus dipilih!', 'error');
+      return;
+    }
+    if (!status) {
+      triggerAlert('Status kamar harus dipilih!', 'error');
+      return;
+    }
+    if (selectedFacilities.length === 0) {
+      triggerAlert('Pilih minimal satu fasilitas kamar!', 'error');
+      return;
+    }
 
     if (rooms.some(r => r.number.toLowerCase() === number.trim().toLowerCase())) {
-      triggerAlert('Nomor kamar sudah ada!', 'error');
+      triggerAlert('Nomor kamar sudah terdaftar!', 'error');
       return;
     }
 
@@ -38,22 +76,27 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
       number: number.trim().toUpperCase(),
       type,
       price: priceNum,
-      status
+      status,
+      facilities: selectedFacilities
     };
 
     setRooms(prev => [...prev, newRoom]);
     setShowAddModal(false);
     setNumber('');
+    setSelectedFacilities(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
     triggerAlert(`Kamar ${newRoom.number} berhasil ditambahkan!`);
   };
 
   const toggleRoomStatus = (roomNumber: string) => {
     setRooms(prev => prev.map(r => {
       if (r.number === roomNumber) {
-        let nextStatus: 'Terisi' | 'Kosong' | 'Perbaikan' = 'Kosong';
-        if (r.status === 'Kosong') nextStatus = 'Perbaikan';
-        else if (r.status === 'Perbaikan') nextStatus = 'Kosong';
-        else {
+        let nextStatus: 'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan' = 'Tersedia';
+        if (r.status === 'Tersedia') nextStatus = 'Dalam Perbaikan';
+        else if (r.status === 'Dalam Perbaikan') nextStatus = 'Tersedia';
+        else if (r.status === 'Menunggu Konfirmasi') {
+          triggerAlert('Kamar sedang menunggu konfirmasi pendaftaran penyewa!', 'error');
+          return r;
+        } else {
           triggerAlert('Status "Terisi" hanya bisa diubah dengan mengeluarkan penghuni di tab Penghuni!', 'error');
           return r;
         }
@@ -116,7 +159,7 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
 
         {/* Filter categories */}
         <div className="flex flex-wrap gap-2">
-          {(['Semua', 'Terisi', 'Kosong', 'Perbaikan'] as const).map((label) => (
+          {(['Semua', 'Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((label) => (
             <button
               key={label}
               onClick={() => setFilter(label)}
@@ -146,11 +189,13 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                     room.status === 'Terisi' ? 'bg-red-50 text-red-600 border border-red-100' :
-                    room.status === 'Kosong' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
-                    'bg-amber-50 text-amber-600 border border-amber-100'
+                    room.status === 'Tersedia' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                    room.status === 'Menunggu Konfirmasi' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
+                    'bg-slate-100 text-slate-600 border border-slate-205'
                   }`}>
                     {room.status === 'Terisi' ? <DoorClosed className="w-5.5 h-5.5" /> : 
-                     room.status === 'Kosong' ? <DoorOpen className="w-5.5 h-5.5" /> : 
+                     room.status === 'Tersedia' ? <DoorOpen className="w-5.5 h-5.5" /> : 
+                     room.status === 'Menunggu Konfirmasi' ? <Clock className="w-5.5 h-5.5 animate-pulse" /> :
                      <Hammer className="w-5.5 h-5.5 animate-pulse" />}
                   </div>
                   <div>
@@ -160,18 +205,26 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
                 </div>
 
                 <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
-                  room.status === 'Terisi' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                  room.status === 'Kosong' ? 'bg-slate-200 text-slate-700' :
-                  'bg-amber-100 text-amber-800 border border-amber-200'
+                  room.status === 'Terisi' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                  room.status === 'Tersedia' ? 'bg-emerald-50 text-emerald-700 border border-emerald-250' :
+                  room.status === 'Menunggu Konfirmasi' ? 'bg-amber-50 text-amber-700 border border-amber-250' :
+                  'bg-red-50 text-red-700 border border-red-250'
                 }`}>
-                  {room.status === 'Terisi' ? 'Terisi' : room.status === 'Kosong' ? 'Tersedia' : 'Perbaikan'}
+                  {room.status}
                 </span>
               </div>
 
+              {/* Facilities List Badges on Room Cards */}
+              {room.facilities && room.facilities.length > 0 && (
+                <div className="mb-4 text-[10.5px] font-bold text-slate-500 bg-slate-50 border border-slate-150 px-2.5 py-1.5 rounded-xl">
+                  {room.facilities.join(' • ')}
+                </div>
+              )}
+
               {/* Price */}
               <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
-                <span className="text-slate-500">Harga Bulanan</span>
-                <span className="font-black text-slate-900">{formatCurrency(room.price)}</span>
+                <span className="text-slate-500 font-bold">Harga Bulanan</span>
+                <span className="font-extrabold text-slate-950">{formatCurrency(room.price)}</span>
               </div>
 
               {/* Tenant info */}
@@ -180,13 +233,17 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Penyewa Aktif</p>
                   <p className="text-sm font-extrabold text-slate-900 mt-0.5">{room.tenant}</p>
                 </div>
-              ) : room.status === 'Kosong' ? (
-                <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center text-xs text-slate-500 font-medium">
+              ) : room.status === 'Tersedia' ? (
+                <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center text-xs text-slate-500 font-semibold">
                   Kamar ini kosong &amp; siap huni
                 </div>
+              ) : room.status === 'Menunggu Konfirmasi' ? (
+                <div className="mt-4 p-3 bg-amber-50/40 rounded-xl border border-amber-100/50 text-center text-xs text-amber-700 font-bold">
+                  Menunggu Konfirmasi Penyewa
+                </div>
               ) : (
-                <div className="mt-4 p-3 bg-amber-55/10 rounded-xl border border-amber-100/50 text-center text-xs text-amber-800 font-bold">
-                  Maintenance Renovasi
+                <div className="mt-4 p-3 bg-rose-50/40 rounded-xl border border-rose-100/50 text-center text-xs text-rose-700 font-bold">
+                  Dalam Perbaikan (Maintenance)
                 </div>
               )}
             </div>
@@ -202,15 +259,15 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
                   Ubah Kesiapan
                 </button>
               ) : (
-                <div className="flex-1 text-center py-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50 rounded-xl border border-dashed border-slate-200 select-none">
-                  Kamar Unlocked Lunas
+                <div className="flex-1 text-center py-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest bg-slate-55 rounded-xl border border-dashed border-slate-200 select-none">
+                  Kamar Berpenghuni
                 </div>
               )}
               
               <button 
                 onClick={() => handleDeleteRoom(room.number)}
                 title="Hapus Kamar"
-                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl border border-slate-200 hover:border-red-100 transition-colors"
+                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-55 rounded-xl border border-slate-200 hover:border-red-100 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -233,9 +290,9 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
       {/* Add Room Modal Tab */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-105">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-105 flex flex-col">
             <h3 className="text-lg font-black text-slate-900 mb-2">Tambah Kamar Baru</h3>
-            <p className="text-xs text-slate-500 mb-4">Mendaftarkan unit akomodasi baru ke server KosManage.</p>
+            <p className="text-xs text-slate-500 mb-4">Tambahkan data kamar agar dapat dipilih oleh calon penyewa melalui formulir pendaftaran.</p>
             
             <form onSubmit={handleCreateRoom} className="space-y-4">
               <div>
@@ -277,18 +334,36 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kesiapan</label>
-                <div className="flex gap-4">
-                  {(['Kosong', 'Perbaikan'] as const).map((st) => (
-                    <label key={st} className="flex items-center gap-2 text-xs font-bold text-slate-705 cursor-pointer">
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
+                <div className="grid grid-cols-2 gap-2 mt-1">
+                  {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
+                    <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
                       <input 
                         type="radio" 
                         name="add-tab-status" 
                         checked={status === st}
                         onChange={() => setStatus(st)}
-                        className="text-emerald-600 focus:ring-emerald-500"
+                        className="text-emerald-650 focus:ring-emerald-500"
                       />
-                      {st === 'Kosong' ? 'Tersedia' : 'Rangka Perbaikan'}
+                      {st}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Fasilitas Kamar checkboxes */}
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fasilitas Kamar (Pilih Minimal Satu) *</label>
+                <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
+                  {facilityOptions.map((fac) => (
+                    <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700">
+                      <input 
+                        type="checkbox"
+                        checked={selectedFacilities.includes(fac)}
+                        onChange={() => handleFacilityToggle(fac)}
+                        className="rounded text-emerald-600 focus:ring-emerald-500"
+                      />
+                      {fac}
                     </label>
                   ))}
                 </div>
@@ -306,7 +381,7 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
                   type="submit" 
                   className="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors"
                 >
-                  Simpan Unit
+                  Simpan Kamar
                 </button>
               </div>
             </form>

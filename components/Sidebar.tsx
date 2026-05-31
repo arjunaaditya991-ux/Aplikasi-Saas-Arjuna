@@ -3,6 +3,7 @@ import {
   LayoutDashboard, 
   Building2,
   DoorOpen, 
+  UserPlus,
   Users, 
   CreditCard, 
   Bell,
@@ -24,6 +25,7 @@ const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'data_kost', label: 'Data Kost', icon: Building2 },
   { id: 'kamar', label: 'Kamar', icon: DoorOpen },
+  { id: 'calon_penghuni', label: 'Calon Penyewa', icon: UserPlus },
   { id: 'penghuni', label: 'Penghuni', icon: Users },
   { id: 'pembayaran', label: 'Tagihan & QRIS', icon: CreditCard },
   { id: 'reminder', label: 'Reminder Tagihan', icon: Bell },
@@ -65,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, subsc
               activeTab === item.id ? "text-white" : "text-slate-400 group-hover:text-white"
             )} />
             <span className="text-sm flex-1">{item.label}</span>
-            {subscriptionStatus === 'inactive' && ['pembayaran', 'reminder', 'laporan'].includes(item.id) && (
+            {subscriptionStatus === 'inactive' && ['pembayaran', 'reminder', 'laporan', 'calon_penghuni', 'penghuni', 'kamar'].includes(item.id) && (
               <Lock className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 transition-colors" />
             )}
           </button>

@@ -80,10 +80,10 @@ export const TenantManagement: React.FC<TenantManagementProps> = ({
     // Clear tenant from tenants state
     setTenants(prev => prev.filter(ten => ten.id !== tenantId));
 
-    // Clear room state so it is Kosong
+    // Clear room state so it is Tersedia
     setRooms(prev => prev.map(r => 
       r.number.toUpperCase() === roomNumber.toUpperCase()
-        ? { ...r, status: 'Kosong', tenant: undefined }
+        ? { ...r, status: 'Tersedia', tenant: undefined }
         : r
     ));
 
@@ -320,7 +320,7 @@ export const TenantManagement: React.FC<TenantManagementProps> = ({
                     className="w-full bg-slate-50 border border-slate-200 text-xs sm:text-sm rounded-xl py-3 px-3 outline-none font-bold text-slate-705"
                   >
                     <option value="">Pilih--</option>
-                    {rooms.filter(r => r.status === 'Kosong').map((room) => (
+                    {rooms.filter(r => r.status === 'Tersedia').map((room) => (
                       <option key={room.number} value={room.number}>Kamar {room.number}</option>
                     ))}
                   </select>

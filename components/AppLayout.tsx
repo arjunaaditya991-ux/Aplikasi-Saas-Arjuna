@@ -10,7 +10,9 @@ import { Reminder } from './Reminder';
 import { Langganan } from './Langganan';
 import { Pengaturan } from './Pengaturan';
 import { InactiveDashboard } from './InactiveDashboard';
-import { Bell, Search, User, CheckCircle2, AlertCircle, Crown, ShieldAlert } from 'lucide-react';
+import { FormulirPendaftaran } from './FormulirPendaftaran';
+import { CalonPenghuni, RegistrationSubmission } from './CalonPenghuni';
+import { Bell, Search, User, CheckCircle2, AlertCircle, Crown, ShieldAlert, ExternalLink, Sparkles } from 'lucide-react';
 
 export const AppLayout: React.FC = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -19,32 +21,91 @@ export const AppLayout: React.FC = () => {
   const [showLockedModal, setShowLockedModal] = useState(false);
   const [lockedModalFeature, setLockedModalFeature] = useState('');
 
+  // Mode state: 'admin' inside dashboard or 'public_form' view as tenant
+  const [viewMode, setViewMode] = useState<'admin' | 'public_form'>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'register') {
+        return 'public_form';
+      }
+    }
+    return 'admin';
+  });
+
   // 1. Unified state for Rooms (24 rooms: 18 occupied, 5 empty, 1 under repair)
   const [rooms, setRooms] = useState<Room[]>([
-    { number: 'A01', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Budi' },
-    { number: 'A02', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Kosong' },
-    { number: 'A03', type: 'Suite Premium', price: 700000, status: 'Perbaikan' },
-    { number: 'A04', type: 'AC + Kamar Mandi Dalam', price: 800000, status: 'Terisi', tenant: 'Rani' },
-    { number: 'A05', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Riko' },
-    { number: 'B01', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Sinta' },
-    { number: 'B02', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Dimas' },
-    { number: 'C02', type: 'AC + Kamar Mandi Dalam', price: 800000, status: 'Terisi', tenant: 'Agus' },
-    { number: 'A06', type: 'Ekonomi Kipas', price: 500000, status: 'Terisi', tenant: 'Amanda' },
-    { number: 'A07', type: 'Ekonomi Kipas', price: 500000, status: 'Terisi', tenant: 'Rizky' },
-    { number: 'A08', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Farhan' },
-    { number: 'A09', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Dian' },
-    { number: 'A10', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Wahyu' },
-    { number: 'A11', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Sarah' },
-    { number: 'A12', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Adi' },
-    { number: 'B03', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Denny' },
-    { number: 'B04', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Maya' },
-    { number: 'B05', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Hendra' },
-    { number: 'B06', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Yuni' },
-    { number: 'B07', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Wawan' },
-    { number: 'C03', type: 'Suite Premium', price: 1200000, status: 'Kosong' },
-    { number: 'C04', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Kosong' },
-    { number: 'C05', type: 'Standard AC', price: 700000, status: 'Kosong' },
-    { number: 'C06', type: 'Ekonomi Kipas', price: 500000, status: 'Kosong' },
+    { number: 'A01', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Budi', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'WiFi'] },
+    { number: 'A02', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Tersedia', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'A03', type: 'Suite Premium', price: 700000, status: 'Dalam Perbaikan', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'WiFi', 'Listrik termasuk'] },
+    { number: 'A04', type: 'AC + Kamar Mandi Dalam', price: 800000, status: 'Terisi', tenant: 'Rani', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'WiFi'] },
+    { number: 'A05', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Riko', facilities: ['AC', 'Kasur', 'Lemari', 'WiFi'] },
+    { number: 'B01', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Sinta', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'B02', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Dimas', facilities: ['AC', 'Kasur', 'Lemari', 'WiFi'] },
+    { number: 'C02', type: 'AC + Kamar Mandi Dalam', price: 800000, status: 'Terisi', tenant: 'Agus', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'A06', type: 'Ekonomi Kipas', price: 500000, status: 'Terisi', tenant: 'Amanda', facilities: ['Kasur', 'WiFi'] },
+    { number: 'A07', type: 'Ekonomi Kipas', price: 500000, status: 'Terisi', tenant: 'Rizky', facilities: ['Kasur', 'WiFi'] },
+    { number: 'A08', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Farhan', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'A09', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Dian', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'A10', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Wahyu', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'A11', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Sarah', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'WiFi', 'Listrik termasuk'] },
+    { number: 'A12', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Adi', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'WiFi', 'Listrik termasuk'] },
+    { number: 'B03', type: 'Suite Premium', price: 1200000, status: 'Terisi', tenant: 'Denny', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'WiFi', 'Listrik termasuk'] },
+    { number: 'B04', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Maya', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'B05', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Hendra', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'B06', type: 'Standard AC', price: 700000, status: 'Terisi', tenant: 'Yuni', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'B07', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Terisi', tenant: 'Wawan', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'C03', type: 'Suite Premium', price: 1200000, status: 'Tersedia', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'Lemari', 'Meja belajar', 'WiFi', 'Listrik termasuk'] },
+    { number: 'C04', type: 'AC + Kamar Mandi Dalam', price: 750000, status: 'Tersedia', facilities: ['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi'] },
+    { number: 'C05', type: 'Standard AC', price: 700000, status: 'Tersedia', facilities: ['AC', 'Kasur', 'WiFi'] },
+    { number: 'C06', type: 'Ekonomi Kipas', price: 500000, status: 'Tersedia', facilities: ['Kasur', 'WiFi'] },
+  ]);
+
+  // Unified State for Prospective Tenants / Registration Submissions
+  const [submissions, setSubmissions] = useState<RegistrationSubmission[]>([
+    {
+      id: 'SUB1',
+      name: 'Andi Wijaya',
+      phone: '081298761122',
+      nik: '3273011212950001',
+      address: 'Batam, Kepulauan Riau',
+      occupation: 'Mahasiswa ITB',
+      emergencyContact: 'Ibu Fatmawati (081299998888)',
+      roomNumber: 'C03',
+      startDate: '2026-06-01',
+      ktpFileName: 'ktp_andi_wijaya.jpg',
+      paymentProofFileName: 'bukti_transfer_andi.png',
+      status: 'Menunggu Konfirmasi',
+      submittedAt: '2026-05-28'
+    },
+    {
+      id: 'SUB2',
+      name: 'Sinta',
+      phone: '081233334444',
+      nik: '3273011212930002',
+      address: 'Surabaya, Jawa Timur',
+      occupation: 'Karyawan Swasta',
+      emergencyContact: 'Bapak Santoso (081211112222)',
+      roomNumber: 'B01',
+      startDate: '2026-05-10',
+      ktpFileName: 'ktp_sinta.jpg',
+      paymentProofFileName: 'transfer_sinta.png',
+      status: 'Disetujui',
+      submittedAt: '2026-05-08'
+    },
+    {
+      id: 'SUB3',
+      name: 'Doni Hermawan',
+      phone: '082155554444',
+      nik: '3273011212930003',
+      address: 'Bandung, Jawa Barat',
+      occupation: 'Mahasiswa',
+      emergencyContact: 'Bapak Hermawan (081233334444)',
+      roomNumber: 'A02',
+      startDate: '2026-05-20',
+      ktpFileName: 'ktp_doni.jpg',
+      status: 'Ditolak',
+      submittedAt: '2026-05-18'
+    }
   ]);
 
   // 2. Unified state for Tenants (18 active tenants with exactly 6 unpaid to match 'Belum Lunas: 6')
@@ -117,12 +178,30 @@ export const AppLayout: React.FC = () => {
             setPayments={setPayments}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
+            submissions={submissions}
+            setSubmissions={setSubmissions}
+            onOpenPublicForm={() => setViewMode('public_form')}
           />
         );
       case 'data_kost': 
         return <DataKost triggerAlert={triggerAlert} />;
       case 'kamar': 
         return <RoomManagement rooms={rooms} setRooms={setRooms} triggerAlert={triggerAlert} />;
+      case 'calon_penghuni':
+        return (
+          <CalonPenghuni 
+            submissions={submissions}
+            setSubmissions={setSubmissions}
+            rooms={rooms}
+            setRooms={setRooms}
+            tenants={tenants}
+            setTenants={setTenants}
+            payments={payments}
+            setPayments={setPayments}
+            triggerAlert={triggerAlert}
+            onOpenPublicForm={() => setViewMode('public_form')}
+          />
+        );
       case 'penghuni': 
         return (
           <TenantManagement 
@@ -182,6 +261,9 @@ export const AppLayout: React.FC = () => {
             setPayments={setPayments}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
+            submissions={submissions}
+            setSubmissions={setSubmissions}
+            onOpenPublicForm={() => setViewMode('public_form')}
           />
         );
     }
@@ -208,20 +290,62 @@ export const AppLayout: React.FC = () => {
   };
 
   const handleSetActiveTab = (tabId: string) => {
-    const lockedTabs = ['pembayaran', 'reminder', 'laporan'];
+    const lockedTabs = ['pembayaran', 'reminder', 'laporan', 'calon_penghuni', 'penghuni', 'kamar'];
     if (subscriptionStatus === 'inactive' && lockedTabs.includes(tabId)) {
       setLockedModalFeature(
         tabId === 'pembayaran' 
           ? 'Tagihan & QRIS' 
           : tabId === 'reminder' 
           ? 'Reminder Tagihan' 
-          : 'Laporan Pendapatan'
+          : tabId === 'laporan'
+          ? 'Laporan Pendapatan'
+          : tabId === 'calon_penghuni'
+          ? 'Calon Penyewa'
+          : tabId === 'penghuni'
+          ? 'Manajemen Penghuni'
+          : 'Manajemen Kamar'
       );
       setShowLockedModal(true);
       return;
     }
     setActiveTab(tabId);
   };
+
+  if (viewMode === 'public_form') {
+    return (
+      <FormulirPendaftaran 
+        rooms={rooms}
+        onSubmitSubmission={(data) => {
+          const newSub: RegistrationSubmission = {
+            id: 'SUB' + (submissions.length + 1),
+            name: data.name,
+            phone: data.phone,
+            nik: data.nik,
+            address: data.address,
+            occupation: data.occupation,
+            emergencyContact: data.emergencyContact,
+            roomNumber: data.roomNumber,
+            startDate: data.startDate,
+            ktpFileName: data.ktpFileName,
+            paymentProofFileName: data.paymentProofFileName,
+            status: 'Menunggu Konfirmasi',
+            submittedAt: new Date().toISOString().split('T')[0]
+          };
+          setSubmissions(prev => [newSub, ...prev]);
+          
+          // Set chosen room's status to 'Menunggu Konfirmasi'
+          setRooms(prev => prev.map(r => 
+            r.number === data.roomNumber 
+              ? { ...r, status: 'Menunggu Konfirmasi' } 
+              : r
+          ));
+
+          triggerAlert(`Pendaftaran berhasil dikirim! ${data.name} telah masuk antrean.`);
+        }}
+        onBackToAdmin={() => setViewMode('admin')}
+      />
+    );
+  }
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans" id="owner-app-layout-root">

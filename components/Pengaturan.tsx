@@ -7,7 +7,7 @@ interface PengaturanProps {
 
 export const Pengaturan: React.FC<PengaturanProps> = ({ triggerAlert }) => {
   const [userName, setUserName] = useState('Arjuna Aditya');
-  const [userEmail, setUserEmail] = useState('arjuna@kosmanage.com');
+  const [userEmail, setUserEmail] = useState('arjuna@kostmanager.com');
   const [notifyWA, setNotifyWA] = useState(true);
   const [theme, setTheme] = useState('SaaS Light Theme');
 
@@ -134,7 +134,7 @@ export const Pengaturan: React.FC<PengaturanProps> = ({ triggerAlert }) => {
           </div>
 
           <div className="pt-6 border-t border-slate-200 text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center select-none">
-            KosManage Version 1.4.0 (Stable)
+            KostManager Version 1.4.0 (Stable)
           </div>
         </div>
 

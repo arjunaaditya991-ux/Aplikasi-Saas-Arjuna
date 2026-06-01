@@ -392,7 +392,7 @@ export const AppLayout: React.FC = () => {
               {subscriptionStatus === 'inactive' ? (
                 <span 
                   onClick={() => {
-                    setLockedModalFeature('Akses Penuh KosManage');
+                    setLockedModalFeature('Akses Penuh KostManager');
                     setShowLockedModal(true);
                   }}
                   className="cursor-pointer px-3.5 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-250 text-[10px] sm:text-xs font-black rounded-full select-none transition-colors"
@@ -415,7 +415,7 @@ export const AppLayout: React.FC = () => {
             {/* 2. Page Title Header Display */}
             <div className="text-right hidden md:block select-none" id="dashboard-title-topbar">
               <p className="text-[10px] font-black uppercase text-emerald-650 tracking-wider">Pemilik Kost</p>
-              <h1 className="text-sm font-black text-slate-905 tracking-tight leading-none mt-1">Dashboard KosManage</h1>
+              <h1 className="text-sm font-black text-slate-905 tracking-tight leading-none mt-1">Dashboard KostManager</h1>
             </div>
 
             <div className="h-6 w-[1px] bg-slate-200 hidden md:block"></div>
@@ -481,14 +481,14 @@ export const AppLayout: React.FC = () => {
             )}
             
             <p className="text-sm text-slate-500 mt-3 mb-6 font-medium leading-relaxed">
-              Fitur ini tersedia setelah kamu mengaktifkan langganan KosManage.
+              Fitur ini tersedia setelah kamu mengaktifkan langganan KostManager.
             </p>
 
             <div className="w-full space-y-2.5">
               <button 
                 onClick={() => {
                   setSubscriptionStatus('active');
-                  triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KosManage.');
+                  triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KostManager.');
                   setShowLockedModal(false);
                 }}
                 id="btn-app-locked-modal-activate"

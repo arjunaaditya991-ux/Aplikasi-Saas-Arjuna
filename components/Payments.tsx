@@ -125,7 +125,7 @@ export const Payments: React.FC<PaymentsProps> = ({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `Laporan_Pembayaran_KosManage_${new Date().toISOString().split('T')[0]}.csv`);
+      link.setAttribute('download', `Laporan_Pembayaran_KostManager_${new Date().toISOString().split('T')[0]}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -402,7 +402,7 @@ export const Payments: React.FC<PaymentsProps> = ({
       {selectedDetailPayment && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-55 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-110">
-            <h3 className="text-base font-black text-slate-900 mb-1">Rincian Tagihan KosManage</h3>
+            <h3 className="text-base font-black text-slate-900 mb-1">Rincian Tagihan KostManager</h3>
             <p className="text-xs text-slate-500 mb-4 font-medium">Informasi mendetail terkait catatan transaksi sewa.</p>
             
             <div className="space-y-3 bg-slate-50 p-4 rounded-xl text-xs text-slate-700 border border-slate-205">

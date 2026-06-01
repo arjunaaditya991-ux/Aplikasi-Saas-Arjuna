@@ -42,7 +42,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, subsc
           <div className="w-10 h-10 bg-primary/20 text-primary border border-primary/35 rounded-xl flex items-center justify-center shadow-lg shadow-primary/10">
             <DoorOpen className="text-primary w-6 h-6" />
           </div>
-          <span className="text-xl font-black text-white tracking-tight">KosManage</span>
+          <span className="text-xl font-black text-white tracking-tight">KostManager</span>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 {
-  "name": "KosManage",
+  "name": "KostManager",
   "description": "Sistem Manajemen Kost Modern - Kelola kamar, penghuni, pembayaran, jatuh tempo, dan laporan keuangan dalam satu aplikasi praktis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

@@ -15,7 +15,7 @@ export const Langganan: React.FC<LanggananProps> = ({
   const handleUpgrade = () => {
     if (subscriptionStatus === 'inactive') {
       setSubscriptionStatus('active');
-      triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KosManage.');
+      triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KostManager.');
     } else {
       triggerAlert('Terima kasih! Anda sedang berada dalam langganan aktif Paket Bulanan Pro.');
     }
@@ -25,7 +25,7 @@ export const Langganan: React.FC<LanggananProps> = ({
     <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-300" id="langganan-tab-view">
       <div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">Status Paket &amp; Langganan</h2>
-        <p className="text-sm text-slate-500">Pantau masa aktif keanggotaan Pro KosManage Anda serta riwayat tagihan penagihan SaaS.</p>
+        <p className="text-sm text-slate-500">Pantau masa aktif keanggotaan Pro KostManager Anda serta riwayat tagihan penagihan SaaS.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

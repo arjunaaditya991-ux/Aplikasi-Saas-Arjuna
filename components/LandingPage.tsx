@@ -25,7 +25,10 @@ import {
   Check,
   TrendingUp,
   Mail,
-  Lock
+  Lock,
+  Share2,
+  UserCheck,
+  Wallet
 } from 'lucide-react';
 
 interface LandingPageProps {
@@ -191,7 +194,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                 <span className="text-emerald-600 bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent">Pembayaran</span> dalam Satu Dashboard
               </h1>
               <p className="text-base sm:text-lg text-slate-600 mb-10 max-w-3xl mx-auto leading-relaxed">
-                KosManage membantu pemilik kost mencatat kamar, penghuni, tagihan, jatuh tempo, dan laporan pendapatan tanpa catatan manual.
+                KostManager membantu pemilik kost mencatat kamar, penghuni, tagihan, jatuh tempo, dan laporan pendapatan tanpa catatan manual.
               </p>
               
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
@@ -229,7 +232,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                 <span className="w-3 h-3 rounded-full bg-green-400 inline-block" />
               </div>
               <div className="bg-white border border-slate-200 text-[11px] text-slate-400 rounded-md py-1 px-4 text-center font-mono select-none w-72 md:w-96 truncate">
-                <span className="text-emerald-600">https://</span>app.kosmanage.com/dashboard
+                <span className="text-emerald-600">https://</span>app.kostmanager.com/dashboard
               </div>
               <div className="w-10" />
             </div>
@@ -244,7 +247,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                     <div className="w-7 h-7 bg-emerald-600 rounded-lg flex items-center justify-center">
                       <DoorOpen className="text-white w-4.5 h-4.5" />
                     </div>
-                    <span className="text-sm font-bold text-white tracking-tight">KosManage App</span>
+                    <span className="text-sm font-bold text-white tracking-tight">KostManager App</span>
                   </div>
                   
                   <div className="space-y-1">
@@ -499,8 +502,94 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
         </div>
       </section>
 
+      {/* 2.5 Cara Kerja Section */}
+      <section id="cara-kerja" className="py-20 sm:py-28 px-4 bg-slate-50 border-b border-slate-200/50">
+        <div className="max-w-7xl mx-auto">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="px-3.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full uppercase tracking-widest mb-4 inline-block border border-emerald-100">
+              Sistem Semi-Otomatis
+            </span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950 tracking-tight">
+              Cara Kerja KostManager
+            </h2>
+            <p className="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed">
+              Kelola kost dengan alur yang lebih rapi, dari pendaftaran penyewa hingga laporan pembayaran.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+            {[
+              {
+                number: '01',
+                title: 'Tambahkan Data Kamar',
+                desc: 'Pemilik kost menambahkan data kamar, tipe kamar, tarif bulanan, fasilitas, dan status ketersediaan kamar.',
+                icon: Building2,
+                bgColor: 'bg-emerald-50',
+                textColor: 'text-emerald-600'
+              },
+              {
+                number: '02',
+                title: 'Bagikan Link Pendaftaran',
+                desc: 'Pemilik kost membagikan link formulir pendaftaran kepada calon penyewa melalui WhatsApp atau media lainnya.',
+                icon: Share2,
+                bgColor: 'bg-blue-50',
+                textColor: 'text-blue-600'
+              },
+              {
+                number: '03',
+                title: 'Konfirmasi Calon Penyewa',
+                desc: 'Calon penyewa mengisi data diri secara mandiri. Data masuk ke dashboard pemilik dengan status Menunggu Konfirmasi. Pemilik dapat menyetujui atau menolak data tersebut.',
+                icon: UserCheck,
+                bgColor: 'bg-amber-50',
+                textColor: 'text-amber-600'
+              },
+              {
+                number: '04',
+                title: 'Kelola Pembayaran dan Laporan',
+                desc: 'Setelah penyewa disetujui, sistem membuat tagihan awal. Penyewa membayar melalui QRIS manual dan mengunggah bukti pembayaran. Pemilik memverifikasi pembayaran, lalu laporan pendapatan dan okupansi kamar diperbarui.',
+                icon: Wallet,
+                bgColor: 'bg-purple-50',
+                textColor: 'text-purple-600'
+              }
+            ].map((step, idx) => (
+              <div key={idx} className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all relative overflow-hidden group flex flex-col justify-between">
+                {/* Decorative absolute corner number */}
+                <div className="absolute top-4 right-6 text-6xl font-black text-slate-100 group-hover:text-slate-150 transition-colors select-none font-mono">
+                  {step.number}
+                </div>
+                
+                <div>
+                  <div className={`w-12 h-12 ${step.bgColor} rounded-2xl flex items-center justify-center mb-6`}>
+                    <step.icon className={`w-6 h-6 ${step.textColor}`} />
+                  </div>
+                  <h3 className="text-base sm:text-lg font-black text-slate-900 mb-3 tracking-tight">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-semibold">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <button 
+              onClick={() => openAuth('register')}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black text-base hover:shadow-xl hover:shadow-emerald-600/20 transition-all inline-flex items-center gap-3 active:scale-95 duration-150 cursor-pointer"
+              id="btn-cara-kerja-cta"
+            >
+              Coba Sistem Sekarang
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+
+        </div>
+      </section>
+
       {/* 3. Problem Section */}
-      <section id="pembuka-masalah" className="py-20 sm:py-28 px-4 bg-slate-50 border-b border-slate-200/50">
+      <section id="pembuka-masalah" className="py-20 sm:py-28 px-4 bg-white border-b border-slate-200/50">
         <div className="max-w-7xl mx-auto">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -539,7 +628,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
       </section>
 
       {/* 4. Solution Section */}
-      <section id="solusi" className="py-20 sm:py-28 px-4 bg-white border-b border-slate-100">
+      <section id="solusi" className="py-20 sm:py-28 px-4 bg-slate-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             
@@ -548,11 +637,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                 Solusi All-in-One
               </span>
               <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950 leading-tight">
-                KosManage Membantu Semua <br /> 
+                KostManager Membantu Semua <br /> 
                 <span className="text-emerald-600">Lebih Tertata &amp; Aman</span>
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Platform KosManage membantu pemilik kost mengelola kamar, penghuni, pembayaran, pengingat, dan laporan pendapatan dalam satu dashboard sederhana.
+                Platform KostManager membantu pemilik kost mengelola kamar, penghuni, pembayaran, pengingat, dan laporan pendapatan dalam satu dashboard sederhana.
               </p>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Tinggalkan kepusingan administrasi ganda. Melalui sistem otomatis kami, mengawasi perputaran properti sewa, mengirim pemberitahuan tanggal penagihan, hingga menganalisis kesehatan finansial kost bisa selesai dari mana pun Anda berada.
@@ -633,7 +722,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
       </section>
 
       {/* 5. Feature Section */}
-      <section id="fitur" className="py-20 sm:py-28 px-4 bg-slate-50 border-b border-slate-200/50">
+      <section id="fitur" className="py-20 sm:py-28 px-4 bg-white border-b border-slate-200/50">
         <div className="max-w-7xl mx-auto">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -641,7 +730,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
               Kelebihan Platform
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950">
-              Fitur Utama KosManage
+              Fitur Utama KostManager
             </h2>
             <p className="text-slate-600 mt-3 text-sm sm:text-base">
               Rangkaian modul fungsional yang dikembangkan dengan fokus meringankan administrasi kost harian Anda secara maksimal.
@@ -681,7 +770,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                 desc: 'Nikmati visualisasi laba bersih, rangkuman rincian pengeluaran token utilitas, investasi renovasi, dan ekspor pembukuan rapi.' 
               }
             ].map((feature, index) => (
-              <div key={index} className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-500/40 hover:shadow-lg transition-all flex flex-col justify-between group">
+              <div key={index} className="bg-slate-50/50 p-8 rounded-2xl border border-slate-200 shadow-sm hover:bg-white hover:border-emerald-500/40 hover:shadow-lg transition-all flex flex-col justify-between group">
                 <div>
                   <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-6 group-hover:bg-emerald-600 group-hover:text-white transition-all">
                     <feature.icon className="w-5.5 h-5.5 text-emerald-600 group-hover:text-white" />
@@ -697,7 +786,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
       </section>
 
       {/* 6. Pricing Section */}
-      <section id="harga" className="py-20 sm:py-28 px-4 bg-white border-b border-slate-100">
+      <section id="harga" className="py-20 sm:py-28 px-4 bg-slate-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -734,7 +823,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
               </div>
               
               <p className="text-xs text-slate-400 mb-8 font-medium">
-                Nikmati akses tanpa batas ke seluruh fitur manajemen KosManage untuk memantau kelancaran bisnis hunian Anda.
+                Nikmati akses tanpa batas ke seluruh fitur manajemen KostManager untuk memantau kelancaran bisnis hunian Anda.
               </p>
 
               <div className="h-[1px] bg-slate-800/80 mb-8" />
@@ -774,7 +863,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
       </section>
 
       {/* 7. CTA Section */}
-      <section id="tentang" className="py-20 sm:py-28 px-4 bg-slate-50 relative overflow-hidden border-b border-slate-200/50">
+      <section id="tentang" className="py-20 sm:py-28 px-4 bg-white relative overflow-hidden border-b border-slate-200/50">
         <div className="absolute top-0 left-0 w-[40%] h-[40%] bg-emerald-100/10 rounded-full blur-3xl -z-10" />
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
@@ -815,7 +904,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                 <DoorOpen className="text-white w-4.5 h-4.5" />
               </div>
               <span className="text-lg font-bold text-slate-950 tracking-tight">
-                Kos<span className="text-emerald-600">Manage</span>
+                Kost<span className="text-emerald-600">Manager</span>
               </span>
             </div>
             
@@ -825,12 +914,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
               <a href="#solusi" className="hover:text-emerald-600 transition-colors">Solusi</a>
               <a href="#harga" className="hover:text-emerald-600 transition-colors">Harga</a>
               <a href="#tentang" className="hover:text-emerald-600 transition-colors">Tentang</a>
-              <a href="mailto:contact@kosmanage.com" className="hover:text-emerald-600 transition-colors">Kontak</a>
+              <a href="mailto:contact@kostmanager.com" className="hover:text-emerald-600 transition-colors">Kontak</a>
             </div>
           </div>
           
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 text-[11px] sm:text-xs">
-            <p>© 2026 KosManage. Hak Cipta Dilindungi.</p>
+            <p>© 2026 KostManager. Hak Cipta Dilindungi.</p>
             <div className="flex gap-4">
               <a href="#" className="hover:text-emerald-650 transition-colors">Ketentuan Layanan</a>
               <a href="#" className="hover:text-emerald-650 transition-colors">Kebijakan Privasi</a>
@@ -861,7 +950,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart }) => {
                   <DoorOpen className="text-emerald-600 w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-950">
-                  {authMode === 'login' ? 'Masuk ke KosManage' : 'Daftar KosManage Sekarang'}
+                  {authMode === 'login' ? 'Masuk ke KostManager' : 'Daftar KostManager Sekarang'}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   {authMode === 'login' 

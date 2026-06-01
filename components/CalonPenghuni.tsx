@@ -144,7 +144,7 @@ export const CalonPenghuni: React.FC<CalonPenghuniProps> = ({
   };
 
   const handleContactWhatsApp = (sub: RegistrationSubmission) => {
-    const msg = `Halo ${sub.name}, saya pengelola KosManage. Terkait pengisian pendaftaran Anda untuk Kamar ${sub.roomNumber}...`;
+    const msg = `Halo ${sub.name}, saya pengelola KostManager. Terkait pengisian pendaftaran Anda untuk Kamar ${sub.roomNumber}...`;
     const cleanPhone = sub.phone.replace(/[^0-9]/g, '');
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Room } from './Dashboard';
 import { formatCurrency } from '../lib/utils';
-import { DoorClosed, DoorOpen, Plus, Search, Hammer, Eye, Wrench, RefreshCw, Trash2, Clock } from 'lucide-react';
+import { DoorClosed, DoorOpen, Plus, Search, Hammer, Eye, Wrench, RefreshCw, Trash2, Clock, X, Edit } from 'lucide-react';
 
 interface RoomManagementProps {
   rooms: Room[];
@@ -17,8 +17,9 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
   const [filter, setFilter] = useState<'Semua' | 'Tersedia' | 'Terisi' | 'Menunggu Konfirmasi' | 'Dalam Perbaikan'>('Semua');
   const [search, setSearch] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRoomNumber, setEditingRoomNumber] = useState<string | null>(null);
   
-  // New room state
+  // New/Edit room state
   const [number, setNumber] = useState('');
   const [type, setType] = useState('AC + Kamar Mandi Dalam');
   const [price, setPrice] = useState('750000');
@@ -43,7 +44,7 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
     );
   };
 
-  const handleCreateRoom = (e: React.FormEvent) => {
+  const handleSaveRoom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!number.trim()) {
       triggerAlert('Nomor kamar tidak boleh kosong!', 'error');
@@ -66,25 +67,52 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
       return;
     }
 
-    if (rooms.some(r => r.number.toLowerCase() === number.trim().toLowerCase())) {
-      triggerAlert('Nomor kamar sudah terdaftar!', 'error');
-      return;
-    }
-
     const priceNum = parseInt(price) || 750000;
-    const newRoom: Room = {
-      number: number.trim().toUpperCase(),
-      type,
-      price: priceNum,
-      status,
-      facilities: selectedFacilities
-    };
 
-    setRooms(prev => [...prev, newRoom]);
-    setShowAddModal(false);
-    setNumber('');
-    setSelectedFacilities(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
-    triggerAlert(`Kamar ${newRoom.number} berhasil ditambahkan!`);
+    if (editingRoomNumber !== null) {
+      // Edit Room Mode
+      if (number.trim().toLowerCase() !== editingRoomNumber.toLowerCase() &&
+          rooms.some(r => r.number.toLowerCase() === number.trim().toLowerCase())) {
+        triggerAlert('Nomor kamar sudah terdaftar!', 'error');
+        return;
+      }
+
+      setRooms(prev => prev.map(r => {
+        if (r.number === editingRoomNumber) {
+          return {
+            ...r,
+            number: number.trim().toUpperCase(),
+            type,
+            price: priceNum,
+            status,
+            facilities: selectedFacilities
+          };
+        }
+        return r;
+      }));
+      setShowAddModal(false);
+      triggerAlert(`Kamar ${number.trim().toUpperCase()} berhasil diperbarui!`);
+    } else {
+      // Add Room Mode
+      if (rooms.some(r => r.number.toLowerCase() === number.trim().toLowerCase())) {
+        triggerAlert('Nomor kamar sudah terdaftar!', 'error');
+        return;
+      }
+
+      const newRoom: Room = {
+        number: number.trim().toUpperCase(),
+        type,
+        price: priceNum,
+        status,
+        facilities: selectedFacilities
+      };
+
+      setRooms(prev => [...prev, newRoom]);
+      setShowAddModal(false);
+      setNumber('');
+      setSelectedFacilities(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
+      triggerAlert(`Kamar ${newRoom.number} berhasil ditambahkan!`);
+    }
   };
 
   const toggleRoomStatus = (roomNumber: string) => {
@@ -135,7 +163,15 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
         </div>
         <button 
           id="btn-tambah-kamar-tab"
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+            setEditingRoomNumber(null);
+            setNumber('');
+            setType('AC + Kamar Mandi Dalam');
+            setPrice('750000');
+            setStatus('Tersedia');
+            setSelectedFacilities(['AC', 'Kamar mandi dalam', 'Kasur', 'WiFi']);
+            setShowAddModal(true);
+          }}
           className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-600/10 self-start sm:self-auto active:scale-95 duration-100"
         >
           <Plus className="w-5 h-5" />
@@ -265,6 +301,22 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
               )}
               
               <button 
+                onClick={() => {
+                  setEditingRoomNumber(room.number);
+                  setNumber(room.number);
+                  setType(room.type);
+                  setPrice(room.price.toString());
+                  setStatus(room.status);
+                  setSelectedFacilities(room.facilities || []);
+                  setShowAddModal(true);
+                }}
+                title="Edit Kamar"
+                className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl border border-slate-200 hover:border-emerald-100 transition-colors"
+              >
+                <Edit className="w-4 h-4" />
+              </button>
+
+              <button 
                 onClick={() => handleDeleteRoom(room.number)}
                 title="Hapus Kamar"
                 className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-55 rounded-xl border border-slate-200 hover:border-red-100 transition-colors"
@@ -287,104 +339,130 @@ export const RoomManagement: React.FC<RoomManagementProps> = ({
         </div>
       )}
 
-      {/* Add Room Modal Tab */}
+      {/* Add / Edit Room Modal Tab */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-105 flex flex-col">
-            <h3 className="text-lg font-black text-slate-900 mb-2">Tambah Kamar Baru</h3>
-            <p className="text-xs text-slate-500 mb-4">Tambahkan data kamar agar dapat dipilih oleh calon penyewa melalui formulir pendaftaran.</p>
+          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-105 flex flex-col max-h-[85vh]">
             
-            <form onSubmit={handleCreateRoom} className="space-y-4">
+            {/* Modal Header */}
+            <div className="p-6 pb-4 border-b border-slate-100 flex justify-between items-start relative select-none">
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nomor Kamar</label>
-                <input 
-                  type="text" 
-                  required
-                  placeholder="Contoh: B03, B04"
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-medium"
-                />
+                <h3 className="text-xl font-black text-slate-900 leading-none">
+                  {editingRoomNumber !== null ? 'Edit Kamar' : 'Tambah Kamar Baru'}
+                </h3>
+                <p className="text-xs text-slate-500 mt-1.5 font-medium leading-normal">
+                  {editingRoomNumber !== null 
+                    ? 'Ubah informasi detail kamar kost di bawah ini sesuai kebutuhan.' 
+                    : 'Tambahkan data kamar baru agar dapat dipilih oleh calon penyewa melalui pendaftaran mandiri.'}
+                </p>
               </div>
+              <button 
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 p-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                title="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Kamar</label>
-                <select 
-                  value={type}
-                  onChange={(e) => setType(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 text-xs sm:text-sm rounded-xl py-3 px-4 outline-none font-bold"
-                >
-                  <option value="AC + Kamar Mandi Dalam">AC + Kamar Mandi Dalam</option>
-                  <option value="Ekonomi Kipas">Ekonomi Kipas</option>
-                  <option value="Standard AC">Standard AC</option>
-                  <option value="Suite Premium">Suite Premium</option>
-                </select>
-              </div>
+            {/* Form & Modal Body & Modal Footer */}
+            <form onSubmit={handleSaveRoom} className="flex flex-col flex-1 overflow-hidden">
+              {/* Modal Body (Scrollable) */}
+              <div className="p-6 py-4 space-y-4 overflow-y-auto flex-1">
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nomor Kamar</label>
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="Contoh: B03, B04"
+                    value={number}
+                    onChange={(e) => setNumber(e.target.value)}
+                    className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-medium"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tarif Bulanan (Rp)</label>
-                <input 
-                  type="number" 
-                  required
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="Contoh: 750000"
-                  className="w-full bg-slate-50 border border-slate-200 text-xs sm:text-sm rounded-xl py-3 px-4 outline-none font-mono"
-                />
-              </div>
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Kamar</label>
+                  <select 
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 text-xs sm:text-sm rounded-xl py-3 px-4 outline-none font-bold text-slate-700"
+                  >
+                    <option value="AC + Kamar Mandi Dalam">AC + Kamar Mandi Dalam</option>
+                    <option value="Ekonomi Kipas">Ekonomi Kipas</option>
+                    <option value="Standard AC">Standard AC</option>
+                    <option value="Suite Premium">Suite Premium</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
-                <div className="grid grid-cols-2 gap-2 mt-1">
-                  {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
-                    <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
-                      <input 
-                        type="radio" 
-                        name="add-tab-status" 
-                        checked={status === st}
-                        onChange={() => setStatus(st)}
-                        className="text-emerald-650 focus:ring-emerald-500"
-                      />
-                      {st}
-                    </label>
-                  ))}
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tarif Bulanan (Rp)</label>
+                  <input 
+                    type="number" 
+                    required
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="Contoh: 750000"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
+                  <div className="grid grid-cols-2 gap-2 mt-1">
+                    {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
+                      <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input 
+                          type="radio" 
+                          name="add-tab-status" 
+                          checked={status === st}
+                          onChange={() => setStatus(st)}
+                          className="text-emerald-650 focus:ring-emerald-500"
+                        />
+                        {st}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Fasilitas Kamar checkboxes */}
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fasilitas Kamar (Pilih Minimal Satu) *</label>
+                  <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
+                    {facilityOptions.map((fac) => (
+                      <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700">
+                        <input 
+                          type="checkbox"
+                          checked={selectedFacilities.includes(fac)}
+                          onChange={() => handleFacilityToggle(fac)}
+                          className="rounded text-emerald-600 focus:ring-emerald-500"
+                        />
+                        {fac}
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Fasilitas Kamar checkboxes */}
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fasilitas Kamar (Pilih Minimal Satu) *</label>
-                <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
-                  {facilityOptions.map((fac) => (
-                    <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700">
-                      <input 
-                        type="checkbox"
-                        checked={selectedFacilities.includes(fac)}
-                        onChange={() => handleFacilityToggle(fac)}
-                        className="rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                      {fac}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-3">
+              {/* Modal Footer (Sticky) */}
+              <div className="p-6 bg-white border-t border-slate-100 flex gap-3 select-none">
                 <button 
                   type="button" 
                   onClick={() => setShowAddModal(false)}
-                  className="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors"
+                  className="w-1/2 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-center text-xs transition-colors cursor-pointer"
                 >
                   Batalkan
                 </button>
                 <button 
                   type="submit" 
-                  className="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors"
+                  className="w-1/2 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-center text-xs transition-colors shadow-sm cursor-pointer"
                 >
-                  Simpan Kamar
+                  {editingRoomNumber !== null ? 'Simpan Perubahan' : 'Simpan Kamar'}
                 </button>
               </div>
             </form>
+
           </div>
         </div>
       )}

@@ -162,7 +162,7 @@ export const FormulirPendaftaran: React.FC<FormulirPendaftaranProps> = ({
             
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Form Pendaftaran Terkirim!</h2>
             <p className="text-slate-400 text-sm mt-3 leading-relaxed max-w-lg">
-              Terima kasih <span className="text-emerald-400 font-black">{submittedData?.name}</span>, pendaftaran Anda untuk <span className="text-emerald-400 font-black">Kamar {submittedData?.roomNumber}</span> berhasil masuk ke sistem KosManage pemilik kost.
+              Terima kasih <span className="text-emerald-400 font-black">{submittedData?.name}</span>, pendaftaran Anda untuk <span className="text-emerald-400 font-black">Kamar {submittedData?.roomNumber}</span> berhasil masuk ke sistem KostManager pemilik kost.
             </p>
 
             <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-5 text-left w-full max-w-md my-8 space-y-3.5 text-xs text-slate-350">
@@ -428,7 +428,7 @@ export const FormulirPendaftaran: React.FC<FormulirPendaftaranProps> = ({
                     {/* Simulated QRIS Grid Representation */}
                     <div className="w-36 h-36 bg-slate-100 flex flex-col items-center justify-center text-slate-900 border border-dashed border-slate-350 rounded-lg">
                       <QrCode className="w-20 h-20 text-slate-900" />
-                      <span className="text-[10px] font-black tracking-widest mt-1">QRIS KOSMANAGE</span>
+                      <span className="text-[10px] font-black tracking-widest mt-1">QRIS KOSTMANAGER</span>
                     </div>
                   </div>
 

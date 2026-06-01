@@ -53,7 +53,7 @@ export const InactiveDashboard: React.FC<InactiveDashboardProps> = ({
 
   const handleActivate = () => {
     setSubscriptionStatus('active');
-    triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KosManage.');
+    triggerAlert('Langganan Berhasil Diaktifkan! Selamat menikmati fitur premium KostManager.');
     setShowLockedModal(false);
   };
 
@@ -97,7 +97,7 @@ export const InactiveDashboard: React.FC<InactiveDashboardProps> = ({
           </h2>
           
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl font-medium">
-            Dengan KosManage, kamu bisa membuat tagihan bulanan otomatis, mengirim QRIS ke penghuni, memantau status pembayaran, dan melihat laporan pendapatan dalam satu dashboard.
+            Dengan KostManager, kamu bisa membuat tagihan bulanan otomatis, mengirim QRIS ke penghuni, memantau status pembayaran, dan melihat laporan pendapatan dalam satu dashboard.
           </p>
 
           <div className="h-[1px] bg-slate-800 my-2" />
@@ -196,7 +196,7 @@ export const InactiveDashboard: React.FC<InactiveDashboardProps> = ({
             )}
             
             <p className="text-sm text-slate-500 mt-3 mb-6 font-medium leading-relaxed">
-              Fitur ini tersedia setelah kamu mengaktifkan langganan KosManage.
+              Fitur ini tersedia setelah kamu mengaktifkan langganan KostManager.
             </p>
 
             <div className="w-full space-y-2.5">

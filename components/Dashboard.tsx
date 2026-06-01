@@ -20,7 +20,9 @@ import {
   Trash2,
   Send,
   Wrench,
-  Search
+  Search,
+  X,
+  Edit
 } from 'lucide-react';
 import { formatCurrency, getTenantStatus } from '../lib/utils';
 
@@ -304,7 +306,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       setPayments(prev => [...newPaymentsToCreate, ...prev]);
     }
 
-    triggerAlert(`KosManage otomatis menghasilkan tagihan bulan ini untuk ${updatedTenants.length} penghuni aktif! Status disesuaikan dengan tanggal jatuh tempo.`);
+    triggerAlert(`KostManager otomatis menghasilkan tagihan bulan ini untuk ${updatedTenants.length} penghuni aktif! Status disesuaikan dengan tanggal jatuh tempo.`);
   };
 
   // Simulate payment gateway callback for QRIS
@@ -375,7 +377,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // WhatsApp QRIS transmitter
   const handleSendQrisWa = (bill: Tenant) => {
     const formattedRent = formatCurrency(bill.monthlyRent);
-    const waMessage = `Halo Kak ${bill.name},\n\nBerikut tagihan sewa Kamar ${bill.roomNumber} periode Mei 2026 sebesar ${formattedRent} yang jatuh tempo pada ${bill.dueDate}.\n\nSilakan lakukan scan/pembayaran instan lewat link QRIS otomatis berikut:\n👉 https://qris.id/pay/kosmanage-${bill.id}\n\nStatus transaksi kamar Anda akan diperbarui oleh sistem secara otomatis langsung setelah transaksi selesai. Terima kasih banyak! 🙏`;
+    const waMessage = `Halo Kak ${bill.name},\n\nBerikut tagihan sewa Kamar ${bill.roomNumber} periode Mei 2026 sebesar ${formattedRent} yang jatuh tempo pada ${bill.dueDate}.\n\nSilakan lakukan scan/pembayaran instan lewat link QRIS otomatis berikut:\n👉 https://qris.id/pay/kostmanager-${bill.id}\n\nStatus transaksi kamar Anda akan diperbarui oleh sistem secara otomatis langsung setelah transaksi selesai. Terima kasih banyak! 🙏`;
     const url = `https://wa.me/${bill.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(waMessage)}`;
     window.open(url, '_blank');
     triggerAlert(`Menghubungkan ke WhatsApp untuk mengirim QRIS otomatis ${bill.name}...`);
@@ -442,9 +444,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-6 rounded-2xl border border-emerald-500/10">
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            Selamat Datang di Dashboard KosManage! 
+            Selamat Datang di Dashboard KostManager! 
           </h2>
-          <p className="text-sm text-slate-500 mt-1">KosManage membantu pemilik kost mengelola tagihan, otomatisasi QRIS, pendaftaran mandiri calon penghuni, dan memantau pendapatan dalam satu dashboard terintegrasi.</p>
+          <p className="text-sm text-slate-500 mt-1">KostManager membantu pemilik kost mengelola tagihan, otomatisasi QRIS, pendaftaran mandiri calon penghuni, dan memantau pendapatan dalam satu dashboard terintegrasi.</p>
         </div>
         <div className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-3.5 py-2 inline-flex items-center gap-1.5 self-start md:self-auto">
           <Calendar className="w-4 h-4 text-emerald-600" />
@@ -474,7 +476,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div>
             <label className="text-[10px] font-bold uppercase text-slate-400 tracking-wider font-mono">LINK PENDAFTARAN MANDIRI</label>
             <div className="mt-1 flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-250 select-all font-mono text-[11px] text-slate-600 truncate overflow-hidden">
-              <span>{typeof window !== 'undefined' ? window.location.origin : 'https://kosmanage.id'}/?mode=register</span>
+              <span>{typeof window !== 'undefined' ? window.location.origin : 'https://kostmanager.id'}/?mode=register</span>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -1003,101 +1005,121 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* ================================= ADD ROOM MODAL ================================= */}
       {showAddRoomModal && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-150 flex flex-col">
-            <h3 className="text-lg font-black text-slate-900 mb-2 font-sans">Tambah Kamar Baru</h3>
-            <p className="text-xs text-slate-500 mb-4 font-sans font-medium">Tambahkan data kamar agar dapat dipilih oleh calon penyewa melalui formulir pendaftaran.</p>
+          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl relative border border-slate-150 animate-in zoom-in-95 duration-155 flex flex-col max-h-[85vh]">
             
-            <form onSubmit={handleAddRoom} className="space-y-4">
+            {/* Modal Header */}
+            <div className="p-6 pb-4 border-b border-slate-100 flex justify-between items-start relative select-none">
               <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nomor Kamar</label>
-                <input 
-                  type="text" 
-                  required
-                  placeholder="Contoh: A05, B10"
-                  value={newRoomNumber}
-                  onChange={(e) => setNewRoomNumber(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-medium"
-                />
+                <h3 className="text-xl font-black text-slate-900 leading-none">Tambah Kamar Baru</h3>
+                <p className="text-xs text-slate-500 mt-1.5 font-medium leading-normal">Tambahkan data kamar baru agar dapat dipilih oleh calon penyewa melalui pendaftaran mandiri.</p>
               </div>
+              <button 
+                type="button"
+                onClick={() => setShowAddRoomModal(false)}
+                className="text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 p-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                title="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Kamar</label>
-                <select 
-                  value={newRoomType}
-                  onChange={(e) => setNewRoomType(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-bold"
-                >
-                  <option value="AC + Kamar Mandi Dalam">AC + Kamar Mandi Dalam</option>
-                  <option value="Ekonomi Kipas">Ekonomi Kipas</option>
-                  <option value="Standard AC">Standard AC</option>
-                  <option value="Suite Premium">Suite Premium</option>
-                </select>
-              </div>
+            {/* Form & Modal Body & Modal Footer */}
+            <form onSubmit={handleAddRoom} className="flex flex-col flex-1 overflow-hidden">
+              {/* Modal Body (Scrollable) */}
+              <div className="p-6 py-4 space-y-4 overflow-y-auto flex-1">
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nomor Kamar</label>
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="Contoh: A05, B10"
+                    value={newRoomNumber}
+                    onChange={(e) => setNewRoomNumber(e.target.value)}
+                    className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-medium"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tarif Bulanan (Rp)</label>
-                <input 
-                  type="number" 
-                  required
-                  value={newRoomPrice}
-                  onChange={(e) => setNewRoomPrice(e.target.value)}
-                  placeholder="Contoh: 750000"
-                  className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-mono"
-                />
-              </div>
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tipe Kamar</label>
+                  <select 
+                    value={newRoomType}
+                    onChange={(e) => setNewRoomType(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-bold text-slate-700"
+                  >
+                    <option value="AC + Kamar Mandi Dalam">AC + Kamar Mandi Dalam</option>
+                    <option value="Ekonomi Kipas">Ekonomi Kipas</option>
+                    <option value="Standard AC">Standard AC</option>
+                    <option value="Suite Premium">Suite Premium</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
-                <div className="grid grid-cols-2 gap-2 mt-1">
-                  {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
-                    <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
-                      <input 
-                        type="radio" 
-                        name="init-status" 
-                        checked={newRoomStatus === st}
-                        onChange={() => setNewRoomStatus(st)}
-                        className="text-emerald-650 focus:ring-emerald-500"
-                      />
-                      {st}
-                    </label>
-                  ))}
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tarif Bulanan (Rp)</label>
+                  <input 
+                    type="number" 
+                    required
+                    value={newRoomPrice}
+                    onChange={(e) => setNewRoomPrice(e.target.value)}
+                    placeholder="Contoh: 750000"
+                    className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 focus:border-emerald-500 focus:bg-white text-xs sm:text-sm rounded-xl py-3 px-4 outline-none transition-all font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status Kamar</label>
+                  <div className="grid grid-cols-2 gap-2 mt-1">
+                    {(['Tersedia', 'Terisi', 'Menunggu Konfirmasi', 'Dalam Perbaikan'] as const).map((st) => (
+                      <label key={st} className="flex items-center gap-2 p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input 
+                          type="radio" 
+                          name="init-status" 
+                          checked={newRoomStatus === st}
+                          onChange={() => setNewRoomStatus(st)}
+                          className="text-emerald-650 focus:ring-emerald-500"
+                        />
+                        {st}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Fasilitas Kamar checkboxes */}
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1 font-sans">Fasilitas Kamar (Pilih Minimal Satu) *</label>
+                  <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
+                    {facilityOptions.map((fac) => (
+                      <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700 font-sans">
+                        <input 
+                          type="checkbox"
+                          checked={selectedFacilities.includes(fac)}
+                          onChange={() => handleFacilityToggle(fac)}
+                          className="rounded text-emerald-600 focus:ring-emerald-500"
+                        />
+                        {fac}
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Fasilitas Kamar checkboxes */}
-              <div>
-                <label className="block text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1 font-sans">Fasilitas Kamar (Pilih Minimal Satu) *</label>
-                <div className="grid grid-cols-2 gap-2 mt-1 max-h-[140px] overflow-y-auto p-1 border border-slate-100 rounded-xl custom-scrollbar bg-slate-50/50">
-                  {facilityOptions.map((fac) => (
-                    <label key={fac} className="flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-700 font-sans">
-                      <input 
-                        type="checkbox"
-                        checked={selectedFacilities.includes(fac)}
-                        onChange={() => handleFacilityToggle(fac)}
-                        className="rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                      {fac}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-3 border-t border-slate-100">
+              {/* Modal Footer (Sticky) */}
+              <div className="p-6 bg-white border-t border-slate-100 flex gap-3 select-none">
                 <button 
                   type="button" 
                   onClick={() => setShowAddRoomModal(false)}
-                  className="w-1/2 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-center text-xs transition-colors"
+                  className="w-1/2 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-center text-xs transition-colors cursor-pointer"
                 >
                   Batalkan
                 </button>
                 <button 
                   type="submit" 
-                  className="w-1/2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-center text-xs transition-colors shadow-sm"
+                  className="w-1/2 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-center text-xs transition-colors shadow-sm cursor-pointer"
                 >
                   Simpan Kamar
                 </button>
               </div>
             </form>
+
           </div>
         </div>
       )}
